@@ -32,17 +32,21 @@ CHIP CPU {
         pc[15];          // address of next instruction
 
     PARTS:
+    // A-Register
 	Not(in= instruction[15], out= notI15 );
     Or(a= notI15, b= instruction[5], out= loadA);
     Mux16(a= outALU, b= instruction, sel= notI15, out= instructionOrALU);
     ARegister(in= instructionOrALU, load= loadA, out= outAReg, out[0..14]= addressM);
 
+    // D-Register
     Mux16(a= outAReg, b= inM, sel= instruction[12], out= AorM);
     And(a= instruction[15], b= instruction[4], out= loadD);
     DRegister(in= outALU, load= loadD, out= outDReg);
 
+    // ALU
     ALU(x= outDReg, y= AorM, zx= instruction[11], nx= instruction[10], zy= instruction[9], ny= instruction[8], f= instruction[7], no= instruction[6], out= outALU, out= outM, zr= zr, ng= ng);
 
+    // Processing ALU output
     Not(in= zr, out= notZr);
     Not(in= ng, out= notNg);
     And(a= notZr, b= notNg, out= pos);
@@ -58,8 +62,10 @@ CHIP CPU {
     Or(a= loadPC, b= reset, out= loadPCOrReset);
     Not(in= loadPCOrReset, out= notLoadPCOrReset);
 
+    // Program Counter
     PC(in= outAReg, load= loadPC, inc= notLoadPCOrReset, reset= reset, out[0..14]= pc);
 
+    // Writing to memory
     And(a=instruction[15], b=instruction[3], out=writeM);
 
 }
