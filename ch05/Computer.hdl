@@ -18,5 +18,8 @@ CHIP Computer {
     IN reset;
 
     PARTS:
-    //// Replace this comment with your code.
+
+    ROM32K(address= outPC, out= outROM);
+    CPU(inM= outMemory, instruction= outROM, reset= reset, outM= outCPU, writeM= writeM, addressM= addressM, pc= outPC);
+    Memory(in= outCPU, load= writeM, address= addressM, out= outMemory);
 }
